@@ -71,8 +71,12 @@ A pending card authorization ("en cours", label class
 `list-operation-item__label-name--authorization`, the marker woob reads as
 `coming`) is skipped: it carries its own `data-id`, and BoursoBank gives the
 booked operation a new one a few days later, with a cleaned-up label and often a
-different date. The importer only appends, so reading both counted every recent
-card purchase twice. The booked row is imported on the next sync;
+different date. Fresh intraday transfers behave the same way: BoursoBank first
+renders them with an uppercase label and a provisional base64-encoded JSON id
+(`{id, d, ac, m: false}`), then replaces them minutes later with a cleaned-up
+label and a permanent 24-hex id, so rows carrying that provisional JSON id are
+skipped as well. The importer only appends, so reading both counted every recent
+card purchase or transfer twice. The booked row is imported on the next sync;
 securities accounts and assurance-vie contracts remain holdings-only. The HTML selectors
 follow the public Woob Boursorama connector, which reads livrets through
 the same history page as current accounts. The RIB page answers on the untyped

@@ -1643,6 +1643,28 @@ fn operations_skip_a_card_authorization_before_it_is_booked() {
     assert_eq!(ids, ["booked-later"]);
 }
 
+/// An intraday transfer appears first under a provisional base64 JSON id (`{id, d, ac, m: false}`)
+/// and settles minutes later under its permanent 24-hex id: only the settled row is read.
+#[test]
+fn operations_skip_provisional_intraday_transfers_before_they_settle() {
+    // Base64 of {"id":"tmp-1","d":"2026-10-14","ac":"000000000000000000000001","m":false}
+    let provisional_padded = "eyJpZCI6InRtcC0xIiwiZCI6IjIwMjYtMTAtMTQiLCJhYyI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMSIsIm0iOmZhbHNlfQ==";
+    let provisional_unpadded = provisional_padded.trim_end_matches('=');
+    let html = format!(
+        r#"<ul class="list__movement">
+      <li class="date-line">14 octobre 2026</li>
+      <li data-id="650000000000000000000001"><div class="list-operation-item__amount">− 250,00 €</div><div class="list-operation-item__label-name">Vir Loyer Exemple</div></li>
+      <li data-id="{provisional_padded}"><div class="list-operation-item__amount">− 250,00 €</div><div class="list-operation-item__label-name">VIR LOYER EXEMPLE</div></li>
+      <li data-custom-id="{provisional_unpadded}"><div class="list-operation-item__amount">250,00 €</div><div class="list-operation-item__label-name">VIR VIREMENT EXEMPLE</div></li>
+    </ul>"#
+    );
+    let from = NaiveDate::from_ymd_opt(2026, 10, 1).unwrap();
+    let to = NaiveDate::from_ymd_opt(2026, 10, 31).unwrap();
+    let (txs, _) = parse_operations(&html, from, to).unwrap();
+    let ids: Vec<_> = txs.iter().map(|t| t.external_id.as_str()).collect();
+    assert_eq!(ids, ["650000000000000000000001"]);
+}
+
 #[test]
 fn operations_rib_and_page_extractors() {
     assert_eq!(

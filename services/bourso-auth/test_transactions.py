@@ -107,6 +107,27 @@ class ParseOperationsTest(TestCase):
 
         self.assertEqual([item["externalId"] for item in transactions], ["booked-later"])
 
+    def test_does_not_import_a_provisional_intraday_transfer_before_it_settles(self):
+        # An intraday transfer first carries a provisional base64 JSON id ({id, d, ac, m: false})
+        # and settles minutes later under its permanent 24-hex id.
+        provisional_padded = (
+            "eyJpZCI6InRtcC0xIiwiZCI6IjIwMjYtMTAtMTQiLCJhYyI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMSIsIm0iOmZhbHNlfQ=="
+        )
+        provisional_unpadded = provisional_padded.rstrip("=")
+        html = f"""<ul class="list__movement">
+          <li class="date-line">14 octobre 2026</li>
+          <li data-id="650000000000000000000001"><div class="list-operation-item__amount">− 250,00 €</div>
+            <div class="list-operation-item__label-name">Vir Loyer Exemple</div></li>
+          <li data-id="{provisional_padded}"><div class="list-operation-item__amount">− 250,00 €</div>
+            <div class="list-operation-item__label-name">VIR LOYER EXEMPLE</div></li>
+          <li data-custom-id="{provisional_unpadded}"><div class="list-operation-item__amount">250,00 €</div>
+            <div class="list-operation-item__label-name">VIR VIREMENT EXEMPLE</div></li>
+        </ul>"""
+
+        transactions, _ = parse_operations(html, date(2026, 10, 1), date(2026, 10, 31))
+
+        self.assertEqual([item["externalId"] for item in transactions], ["650000000000000000000001"])
+
 
 class FetchOperationsTest(unittest.IsolatedAsyncioTestCase):
     async def test_requests_the_ninety_day_window_and_follows_same_origin_tokens(self):

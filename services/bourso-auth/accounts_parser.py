@@ -18,7 +18,9 @@ is ever skipped to "recover": a card that looks like an account but does not
 parse fails the whole sync, so the last known-good data survives.
 """
 
+import base64
 import hashlib
+import json
 import re
 import unicodedata
 from datetime import date
@@ -412,6 +414,25 @@ def _movement_kind(description: str) -> str:
     return "OTHER"
 
 
+def _is_provisional_id(external_id: str) -> bool:
+    """BoursoBank lists a freshly sent or received transfer under a provisional
+    base64 JSON id (`{id, d, ac, m: false}`) and an uppercase label, then
+    replaces it minutes later with its permanent 24-hex id and a cleaned-up label."""
+    raw = external_id.strip()
+    if not raw:
+        return False
+    padded = raw + "=" * (-len(raw) % 4)
+    try:
+        decoded = base64.urlsafe_b64decode(padded.encode("ascii"))
+    except (ValueError, UnicodeEncodeError):
+        return False
+    try:
+        payload = json.loads(decoded.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return False
+    return isinstance(payload, dict) and {"id", "d", "ac"}.issubset(payload)
+
+
 def parse_operations(html: str, from_date: date, to_date: date) -> tuple[list[dict[str, Any]], str | None]:
     """Parse a BoursoBank movements page, following woob's published selectors."""
     if from_date > to_date:
@@ -445,6 +466,8 @@ def parse_operations(html: str, from_date: date, to_date: date) -> tuple[list[di
         if not external_id:
             if "list__movement__line" in attrs or "list-operation-item__amount" in body:
                 raise ValueError("Movement row omitted its upstream identifier")
+            continue
+        if _is_provisional_id(external_id):
             continue
         amount_match = _AMOUNT_RE.search(body)
         description_match = _DESCRIPTION_RE.search(body)
