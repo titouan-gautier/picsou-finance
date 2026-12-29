@@ -80,7 +80,7 @@ Auf Deutsch, Englisch, Französisch und Spanisch, im hellen und dunklen Modus.
 | **Broker** | Bourse Direct, DEGIRO, Interactive Brokers, Trade Republic, Yomoni |
 | **Mitarbeitersparpläne** | Amundi, Crédit Mutuel und CIC, Natixis Interépargne |
 | **SCPI und Crowdfunding** | CORUM, La Première Brique, Louve Invest, Sofidy |
-| **Krypto** | Binance, Kraken, Meria, OKX sowie Bitcoin-, Solana- und Ethereum-kompatible Adressen |
+| **Krypto** | Binance, Kraken, Meria, OKX, Strike sowie Bitcoin-, Solana- und Ethereum-kompatible Adressen |
 | **Importe** | Finary, Actual Budget, HomeBank, CSV-Dateien jedes Brokers |
 
 Deine Bank fehlt? Trage deine Konten von Hand ein oder [frag danach](https://github.com/Picsou-Finance/picsou-finance/issues/new/choose).

@@ -1,5 +1,5 @@
 //! Crypto exchanges: CryptoExchangeController, CryptoExchangeSyncService and the exchange
-//! adapters (Binance, Kraken, Meria, OKX).
+//! adapters (Binance, Kraken, Meria, OKX, Strike).
 
 mod binance;
 mod kraken;
@@ -10,6 +10,7 @@ pub mod port;
 pub mod seams;
 pub mod service;
 mod store;
+mod strike;
 
 use std::sync::Arc;
 
@@ -44,19 +45,29 @@ pub fn register(routes: &mut Routes) {
 
 /// The exchange sync's cross-track seams, held as state.sync.exchanges.
 pub struct Hooks {
-    /// OKX's own client: it refuses redirects, so the signed headers never leave the selected
-    /// regional host, and it never retries.
-    okx_http: reqwest::Client,
+    /// OKX and Strike send credentials only to the configured host, without retries.
+    direct_http: reqwest::Client,
     /// AccountService.toResponse (track T2).
     pub accounts: Arc<dyn AccountResponder>,
     /// CryptoLogoService.getLogoUrls (track T4).
     pub logos: Arc<dyn CryptoLogos>,
 }
 
+fn direct_client() -> reqwest::Client {
+    // Custom authentication headers must never be forwarded to a redirect target.
+    reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .retry(reqwest::retry::never())
+        .user_agent("Picsou")
+        .timeout(std::time::Duration::from_secs(10))
+        .build()
+        .expect("the exchange HTTP client builds with the default TLS backend")
+}
+
 impl Hooks {
     pub fn new() -> Self {
         Self {
-            okx_http: okx::http_client(),
+            direct_http: direct_client(),
             accounts: Arc::new(LedgerAccountResponder),
             logos: Arc::new(NoCryptoLogos),
         }

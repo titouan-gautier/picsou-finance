@@ -163,6 +163,7 @@ const BUILT_IN_NAMES: &[&str] = &[
     "Revolut",
     "SimpleFIN",
     "Sofidy",
+    "Strike",
     "Trade Republic",
     "Wise Jars",
     "Yomoni",

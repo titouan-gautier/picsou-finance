@@ -8,6 +8,7 @@ export const EXCHANGE_NAMES: Record<ExchangeType, string> = {
   KRAKEN: 'Kraken',
   MERIA: 'Meria',
   OKX: 'OKX',
+  STRIKE: 'Strike',
 }
 
 export const CHAIN_NAMES: Record<ChainType, string> = {

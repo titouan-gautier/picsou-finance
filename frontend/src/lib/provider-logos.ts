@@ -110,6 +110,7 @@ export function matchInsurerProviders(query: string): readonly ManualProviderOpt
  */
 export const PROVIDER_LOGOS: Record<string, string> = {
   MERIA: '/exchanges/meria.svg',
+  STRIKE: '/exchanges/strike.svg',
   'AMUNDI ÉPARGNE SALARIALE': '/providers/amundi.png',
   BOURSOBANK: '/providers/boursobank.png',
   'LA BANQUE POSTALE': '/providers/la-banque-postale.svg',

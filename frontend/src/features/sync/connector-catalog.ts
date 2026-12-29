@@ -126,7 +126,7 @@ export const CONNECTOR_CATALOG: SyncConnectorEntry[] = [
   { id: 'cmes', syncCategory: 'investing', labelKey: 'sync.cmes.title', icon: CmesLogo, keywords: 'cmes credit mutuel cic epargne salariale' },
   { id: 'natixis', syncCategory: 'investing', labelKey: 'sync.natixis.title', descKey: 'addAccount.desc.natixis', icon: NatixisLogo, keywords: 'natixis interepargne pee per', addAccount: { key: 'natixis' } },
 
-  { id: 'exchanges', syncCategory: 'cryptoAndWealth', labelKey: 'sync.exchanges.title', descKey: 'addAccount.desc.exchanges', icon: BitcoinLogo, keywords: 'binance meria okx crypto exchange', addAccount: { key: 'exchanges' } },
+  { id: 'exchanges', syncCategory: 'cryptoAndWealth', labelKey: 'sync.exchanges.title', descKey: 'addAccount.desc.exchanges', icon: BitcoinLogo, keywords: 'binance meria okx strike crypto exchange', addAccount: { key: 'exchanges' } },
   { id: 'wallets', syncCategory: 'cryptoAndWealth', labelKey: 'sync.wallets.title', descKey: 'addAccount.desc.wallets', icon: EthereumLogo, keywords: 'bitcoin ethereum solana evm wallet', addAccount: { key: 'wallets' } },
   { id: 'corum', syncCategory: 'cryptoAndWealth', labelKey: 'sync.corum.title', descKey: 'addAccount.desc.corum', icon: CorumLogo, keywords: 'corum scpi assurance vie', addAccount: { key: 'corum' } },
   { id: 'sofidy', syncCategory: 'cryptoAndWealth', labelKey: 'sync.sofidy.title', descKey: 'addAccount.desc.sofidy', icon: SofidyLogo, keywords: 'sofidy scpi immobilier', addAccount: { key: 'sofidy' } },

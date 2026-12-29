@@ -24,6 +24,7 @@ async fn app_with(server: &MockServer) -> TestApp {
     TestApp::builder()
         .env("BINANCE_BASE_URL", server.uri())
         .env("MERIA_BASE_URL", server.uri())
+        .env("STRIKE_BASE_URL", server.uri())
         .env("KRAKEN_BASE_URL", server.uri())
         .with_admin()
         .spawn()
@@ -1493,4 +1494,82 @@ async fn an_account_the_member_keeps_by_hand_is_left_alone() {
     assert_eq!(response.status, 200, "{}", response.text());
     assert_eq!(response.json()["type"], "PEER_LOAN");
     assert_left_alone(&app, "crypto_exchange_binance").await;
+}
+
+async fn strike(server: &MockServer, response: ResponseTemplate) {
+    Mock::given(method("GET"))
+        .and(path("/v1/balances"))
+        .and(header("Authorization", format!("Bearer {KEY}")))
+        .respond_with(response)
+        .mount(server)
+        .await;
+}
+
+#[tokio::test]
+async fn strike_counts_current_and_stacks_once_and_converts_cash_to_euros() {
+    let server = MockServer::start().await;
+    strike(
+        &server,
+        ResponseTemplate::new(200).set_body_json(json!([
+            {"currency":"BTC","current":"0.2","available":"0.1","pending":"0.1",
+             "stacks":[{"amount":"0.1"},{"amount":"0.2"}]},
+            {"currency":"EUR","current":"10"},
+            {"currency":"USD","current":"100"},
+            {"currency":"USDT","current":"0"}
+        ])),
+    )
+    .await;
+    Mock::given(method("GET"))
+        .and(path("/v8/finance/chart/USDEUR=X"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "chart":{"result":[{"meta":{"currency":"EUR","regularMarketPrice":0.9}}],"error":null}
+        })))
+        .mount(&server)
+        .await;
+    let app = TestApp::builder()
+        .env("STRIKE_BASE_URL", server.uri())
+        .env("YAHOO_FINANCE_BASE_URL", server.uri())
+        .with_admin()
+        .spawn()
+        .await;
+    price(&app, "BTC", "40000").await;
+    let client = app.login_admin().await;
+    let response = add(&client, json!({"type":"STRIKE","apiKey":KEY})).await;
+    assert_eq!(response.status, 200, "{}", response.text());
+    assert_eq!(response.json()["currentBalance"].to_string(), "20100.00");
+    let id = response.json()["id"].as_i64().unwrap();
+    let expected = vec![("BTC".into(), d("0.5")), ("EUR".into(), d("100"))];
+    assert_eq!(holdings(&app, id).await, expected);
+
+    let session_id: i64 = picsou::db::query_scalar("SELECT id FROM crypto_exchange_session")
+        .fetch_one(&app.state.db)
+        .await
+        .unwrap();
+    for broken in [
+        json!([{"currency":"BTC","current":"1","stacks":[{"amount":"invalid"}]}]),
+        json!([{"currency":"BTC","current":"1"},{"currency":"BTC","current":"2"}]),
+        json!([{"currency":"BTC","current":"1"},{"currency":"GBP","current":"10"}]),
+    ] {
+        server.reset().await;
+        strike(&server, ResponseTemplate::new(200).set_body_json(broken)).await;
+        let sync = client
+            .post(&format!("{EXCHANGE}/{session_id}/sync"))
+            .send()
+            .await;
+        assert_eq!(sync.status, 422, "{}", sync.text());
+        assert_eq!(holdings(&app, id).await, expected);
+    }
+}
+
+#[tokio::test]
+async fn strike_rejected_key_names_only_the_required_permission_and_saves_nothing() {
+    let server = MockServer::start().await;
+    strike(&server, ResponseTemplate::new(403).set_body_string(KEY)).await;
+    let app = app_with(&server).await;
+    let client = app.login_admin().await;
+    let response = add(&client, json!({"type":"STRIKE","apiKey":KEY})).await;
+    assert_eq!(response.status, 422);
+    assert!(detail(&response).contains("partner.balances.read"));
+    assert!(!response.text().contains(KEY));
+    assert_no_exchange_writes(&app).await;
 }

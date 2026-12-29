@@ -80,7 +80,7 @@ En français, anglais, allemand et espagnol, en mode clair et sombre.
 | **Courtiers** | Bourse Direct, DEGIRO, Interactive Brokers, Trade Republic, Yomoni |
 | **Épargne salariale** | Amundi, Crédit Mutuel et CIC, Natixis Interépargne |
 | **SCPI et crowdfunding** | CORUM, La Première Brique, Louve Invest, Sofidy |
-| **Crypto** | Binance, Kraken, Meria, OKX, et les adresses Bitcoin, Solana et compatibles Ethereum |
+| **Crypto** | Binance, Kraken, Meria, OKX, Strike, et les adresses Bitcoin, Solana et compatibles Ethereum |
 | **Imports** | Finary, Actual Budget, HomeBank, le CSV de n’importe quel courtier |
 
 Votre banque n’y est pas ? Saisissez vos comptes à la main, ou [demandez-la](https://github.com/Picsou-Finance/picsou-finance/issues/new/choose).

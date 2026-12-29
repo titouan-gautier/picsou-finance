@@ -1,10 +1,10 @@
 # Feature: Crypto Tracking
 
-> Last updated: 2026-11-24
+> Last updated: 2026-12-29
 
 ## Context
 
-Picsou tracks cryptocurrency holdings from two sources: centralized exchanges (Binance, Kraken, Meria, OKX) and on-chain wallets (Bitcoin, EVM, Solana). The `EVM` chain is a **multichain fan-out**: a single `0x` address is tracked across every enabled EVM network (Ethereum, BNB Chain, Polygon, Arbitrum, Optimism, Base, Avalanche C-Chain) — see the [EVM multichain wallets ADR](../decisions/2026-07-17-evm-multichain-wallets.md). Exchange credentials are encrypted at rest with AES-256-GCM. On-chain wallets query public blockchain RPCs (no API key). All crypto balances are converted to EUR via the `PriceService`.
+Picsou tracks cryptocurrency holdings from two sources: centralized exchanges (Binance, Kraken, Meria, OKX, Strike) and on-chain wallets (Bitcoin, EVM, Solana). The `EVM` chain is a **multichain fan-out**: a single `0x` address is tracked across every enabled EVM network (Ethereum, BNB Chain, Polygon, Arbitrum, Optimism, Base, Avalanche C-Chain) — see the [EVM multichain wallets ADR](../decisions/2026-07-17-evm-multichain-wallets.md). Exchange credentials are encrypted at rest with AES-256-GCM. On-chain wallets query public blockchain RPCs (no API key). All crypto balances are converted to EUR via the `PriceService`.
 
 ## How it works
 
@@ -27,7 +27,7 @@ normalises blank fields to null, and preserves nonblank passphrases verbatim. It
 required fields, unexpected fields or unknown regions before any network call. Both adapter methods
 receive an `ExchangeCredentials` record with a redacted string representation.
 
-The form picks the exchange from a list (four names do not fit side by side on a phone) and shows
+The form picks the exchange from a list (five names do not fit side by side on a phone) and shows
 exchanges and networks by their names (`features/sync/crypto-names.ts`), never the API codes. The
 region list is not a native field: Connect pressed without a region says so under the list, and
 Enter in a text field submits nothing until one is chosen. An empty key or secret says so under
@@ -70,6 +70,20 @@ in the log: it is not a crypto position, and failing the sync for it would hide 
 - **Three endpoints, one balance.** A Meria position is spread across `GET /wallets` (spot), `GET /stakings` and `GET /lendings`, all shaped as `currencyCode` + amount. The adapter sums them per currency, counting a staking/lending contract as its **`amount` alone** — see the double-counting gotcha below before adding `reward` back. `GET /status` backs `testConnection()`.
 
 Every call must return a `success: true` envelope, or an empty body on a 2xx; anything else fails the whole sync — see the all-or-nothing gotchas below. Note the staking payload is **large** (full reward history per contract), which is why the client raises its in-memory buffer to 16 MB — and why the body is parsed straight from the byte array rather than decoded to a `String` first, which would hold a second full copy of it. `app.meria.base-url` accepts a `MERIA_BASE_URL` override like every other external base URL, and `MeriaAdapter` carries the same value as its `@Value` default, so a stripped config still boots.
+
+### Strike adapter
+
+Choose Strike in the exchange form and paste a Strike API key with only
+`partner.balances.read`. Picsou sends it as a bearer token to
+[GET /v1/balances](https://docs.strike.me/api/get-account-balance-details/).
+Tests use `STRIKE_BASE_URL` to point the client at a stub. The client refuses redirects.
+
+Each spot holding uses `current`, which already includes unspent pending funds. Strike
+excludes Stacks from that figure, so Picsou adds the Stack amounts to BTC once.
+BTC and USDT keep their own tickers. Picsou converts USD, GBP and AUD to EUR at sync time
+and combines them with the EUR balance. A missing exchange rate, duplicate currency
+or malformed amount fails the sync and preserves the previous holdings.
+The connector reads balances only and does not import transactions or initiate payments.
 
 ### OKX adapter
 
@@ -233,6 +247,7 @@ The on-chain adapters (EVM, Solana) validate the JSON-RPC envelope through `Json
 - `backend-rs/src/crypto/encryption.rs` -- AES-256-GCM encrypt/decrypt for API secrets
 - `backend-rs/src/sync/exchanges/binance.rs` -- Binance REST API with HMAC-SHA256
 - `backend-rs/src/sync/exchanges/meria.rs` -- Meria REST API, single `API-KEY` header, wallets + stakings + lendings
+- `backend-rs/src/sync/exchanges/strike.rs` -- Strike balances and BTC Stacks
 - `backend-rs/src/sync/exchanges/okx.rs` -- OKX v5 signed reads and position aggregation
 - `frontend/src/components/sync/CryptoExchangeForm.tsx` -- shared credential form with OKX region guidance
 - `frontend/src/components/sync/CryptoWalletForm.tsx` -- shared wallet form: network, address, optional label
@@ -361,6 +376,7 @@ Upsert Account (type=CRYPTO, no ticker)
 - `CryptoExchangePositionRepositoryTest` -- the delete-then-reinsert rewrite against the real `uq_crypto_exchange_position`, the exact quantities it leaves behind, a product no longer held disappearing, and — with a second seeded account — that the bulk delete filters by account rather than emptying the table
 - `MeriaAdapterTest` -- aggregation across wallets/stakings/lendings per currency, staking counted as `amount` with accrued interest **not** added on top, a contract with no reward fields at all, a reward above the quantity or below zero reported with no decomposition at all (and a merge with one such contract staying undecomposed), symbols upper-cased under a forced Turkish locale, zero/blank entries dropped; and the all-or-nothing contract: every endpoint × {401, 403, 404, 429, 500} throws, as do `success:false` on HTTP 200, a reactor-wrapped timeout and a non-JSON (Cloudflare) body — while `data: []` **and an empty body on a 2xx** both yield an empty list without throwing. Also pins that only an `API-KEY` header is sent (no `Authorization`, no `X-MBX-APIKEY`, no `signature` query), that the secret argument is ignored, and that no message or log line contains the API key
 - `MeriaAdapterWiringTest` -- Spring picks the production constructor with and without `app.meria.base-url` set, and the production client reads a staking payload larger than the framework's default buffer (served over a real socket — the `ExchangeFunction` fixtures decode with the stub's strategies and cannot see that configuration)
+- `backend-rs/tests/integration/sync/exchanges.rs` checks Strike authorization, Stacks, cash conversion and preservation of holdings after failed syncs.
 - `backend-rs/src/sync/exchanges/okx.rs` tests signing with a fixed clock, strict parsing,
   aggregation, receipt reconciliation and the three production hosts in region order.
 - `backend-rs/tests/integration/sync/exchanges/okx.rs` uses synthetic fixtures in

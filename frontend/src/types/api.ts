@@ -1009,6 +1009,7 @@ export const SUPPORTED_EXCHANGES = [
   { type: 'KRAKEN', requiresApiSecret: true, requiresApiPassphrase: false, regions: [] as readonly string[] },
   { type: 'MERIA', requiresApiSecret: false, requiresApiPassphrase: false, regions: [] as readonly string[] },
   { type: 'OKX', requiresApiSecret: true, requiresApiPassphrase: true, regions: ['GLOBAL', 'EEA', 'US'] as readonly string[] },
+  { type: 'STRIKE', requiresApiSecret: false, requiresApiPassphrase: false, regions: [] as readonly string[] },
 ] as const
 
 export type ExchangeType = (typeof SUPPORTED_EXCHANGES)[number]['type']

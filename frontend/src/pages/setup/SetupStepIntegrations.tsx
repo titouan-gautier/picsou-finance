@@ -109,7 +109,7 @@ const CATALOG: CatalogEntry[] = [
     category: 'wealth',
     icon: BitcoinLogo,
     route: '/setup/integrations/crypto',
-    keywords: 'binance meria okx bitcoin ethereum exchange api',
+    keywords: 'binance meria okx strike bitcoin ethereum exchange api',
   },
 ]
 

@@ -1338,7 +1338,7 @@
     "searchPlaceholder": "Institut suchen",
     "desc": {
       "banks": "Verbinde deine Banken per OAuth",
-      "exchanges": "Binance, Kraken, Meria, OKX",
+      "exchanges": "Binance, Kraken, Meria, OKX, Strike",
       "wallets": "Bitcoin, Ethereum, BNB, Solana…",
       "tr": "Trade Republic",
       "bourso": "Girokonten, Sparkonten, PEA und Wertpapierdepots bei BoursoBank",
@@ -1643,6 +1643,7 @@
         "EEA": "Europäischer Wirtschaftsraum",
         "US": "Vereinigte Staaten"
       },
+      "strikeApiKey": "Erstelle einen Strike-API-Schlüssel nur mit der Berechtigung partner.balances.read zum Lesen deiner Guthaben und Stacks.",
       "apiKeyOnly": "Meria verbindet sich mit einem einzigen schreibgeschützten API-Key — kein Secret nötig.",
       "okxRegionHelp": "Wähle Global für okx.com, Europäischer Wirtschaftsraum für my.okx.com oder Vereinigte Staaten für app.okx.com.",
       "okxRegionMismatch": "Wähle die Region, in der du deinen OKX-API-Key erstellt hast.",
@@ -3571,7 +3572,7 @@
         },
         "crypto": {
           "title": "Krypto-Exchanges",
-          "description": "Verfolge Binance, Kraken, Meria und OKX mit schreibgeschützten API-Keys, die verschlüsselt gespeichert werden."
+          "description": "Verfolge Binance, Kraken, Meria, OKX und Strike mit schreibgeschützten API-Keys, die verschlüsselt gespeichert werden."
         },
         "revolut": {
           "title": "Revolut",

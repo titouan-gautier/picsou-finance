@@ -97,7 +97,7 @@ describe('CryptoExchangeTab credential fields', () => {
     expect(exchangeTrigger()).toHaveTextContent('Binance')
     const list = await openSelector(exchangeTrigger)
     expect(within(list).getAllByRole('option').map(option => option.textContent)).toEqual([
-      'Binance', 'Kraken', 'Meria', 'OKX',
+      'Binance', 'Kraken', 'Meria', 'OKX', 'Strike',
     ])
   })
 
@@ -113,6 +113,23 @@ describe('CryptoExchangeTab credential fields', () => {
     expect(screen.queryByLabelText('sync.exchanges.apiPassphrase')).not.toBeInTheDocument()
     // Explain the absence rather than letting the field vanish silently.
     expect(screen.getByText('sync.exchanges.apiKeyOnly')).toBeInTheDocument()
+  })
+
+  it('masks the Strike key, submits it alone and clears it on a switch', async () => {
+    await openAddForm()
+    await chooseExchange('Strike')
+    expect(screen.getByText('sync.exchanges.strikeApiKey')).toBeInTheDocument()
+    expect(screen.queryByLabelText('sync.exchanges.apiSecret')).not.toBeInTheDocument()
+    const key = screen.getByLabelText('sync.exchanges.apiKey')
+    expect(key).toHaveAttribute('type', 'password')
+    fireEvent.change(key, { target: { value: 'sample-key' } })
+    await chooseExchange('Binance')
+    expect(screen.getByLabelText('sync.exchanges.apiKey')).toHaveValue('')
+    await chooseExchange('Strike')
+    fireEvent.change(screen.getByLabelText('sync.exchanges.apiKey'), { target: { value: 'sample-key' } })
+    fireEvent.click(screen.getByText('sync.exchanges.connect'))
+    await waitFor(() => expect(apiPost).toHaveBeenCalled())
+    expect(apiPost.mock.calls[0][1]).toEqual({ type: 'STRIKE', apiKey: 'sample-key' })
   })
 
   it('submits a Meria connection with the API key alone', async () => {

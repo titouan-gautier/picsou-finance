@@ -554,6 +554,7 @@ pub struct Config {
     pub nasdaq_base_url: String,
     pub update_check_enabled: bool,
     pub meria_base_url: String,
+    pub strike_base_url: String,
     pub okx_global_base_url: String,
     pub okx_eea_base_url: String,
     pub okx_us_base_url: String,
@@ -1114,6 +1115,9 @@ impl Config {
                 .or("NASDAQ_BASE_URL", "https://api.nasdaq.com")
                 .to_owned(),
             update_check_enabled: bool_or(env, "APP_UPDATE_CHECK_ENABLED", true)?,
+            strike_base_url: env
+                .or("STRIKE_BASE_URL", "https://api.strike.me")
+                .to_owned(),
             meria_base_url: env
                 .or("MERIA_BASE_URL", "https://api.meria.com/v1")
                 .to_owned(),

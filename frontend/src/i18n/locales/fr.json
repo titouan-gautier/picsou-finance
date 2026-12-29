@@ -1724,7 +1724,7 @@
     "searchPlaceholder": "Rechercher un établissement",
     "desc": {
       "banks": "Connectez vos banques européennes en toute sécurité via Open Banking.",
-      "exchanges": "Synchronisez vos plateformes d'échange crypto (Binance, Kraken, Meria et OKX).",
+      "exchanges": "Synchronisez vos plateformes d'échange crypto (Binance, Kraken, Meria, OKX et Strike).",
       "wallets": "Suivez vos portefeuilles crypto sur Bitcoin, Ethereum, BNB et Solana.",
       "tr": "Synchronisez votre portefeuille et vos placements Trade Republic.",
       "revolut": "Connexion à Revolut dans une fenêtre de navigateur, avec validation sur votre mobile.",
@@ -2073,6 +2073,7 @@
         "EEA": "Espace économique européen",
         "US": "États-Unis"
       },
+      "strikeApiKey": "Créez une clé API Strike avec la seule autorisation partner.balances.read pour lire vos soldes et vos Stacks.",
       "apiKeyOnly": "Meria se connecte avec une seule clé API en lecture seule, sans secret supplémentaire.",
       "okxRegionHelp": "Sélectionnez Monde pour okx.com, Espace économique européen pour my.okx.com ou États-Unis pour app.okx.com.",
       "okxRegionMismatch": "Choisissez la région dans laquelle vous avez créé votre clé API OKX.",
@@ -3987,7 +3988,7 @@
         },
         "crypto": {
           "title": "Plateformes crypto",
-          "description": "Suivez vos actifs crypto sur Binance, Kraken, Meria et OKX avec des clés API en lecture seule, chiffrées au repos."
+          "description": "Suivez vos actifs crypto sur Binance, Kraken, Meria, OKX et Strike avec des clés API en lecture seule, chiffrées au repos."
         },
         "fortuneo": {
           "title": "Fortuneo",

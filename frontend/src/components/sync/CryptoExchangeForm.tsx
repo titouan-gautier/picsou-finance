@@ -61,6 +61,10 @@ export function CryptoExchangeForm({ onSuccess, onCancel, variant, exchange }: C
   const needsRegion = requiresRegion && !regions.includes(region)
 
   function selectExchange(type: ExchangeType) {
+    if (type !== exchangeType && (type === 'STRIKE' || exchangeType === 'STRIKE')) {
+      setApiKey('')
+      apiKeyCheck.clear()
+    }
     setExchangeType(type)
     // A credential typed for one exchange is never posted for another: Meria refuses a stray
     // secret with a 400 the member did not cause on purpose.
@@ -165,7 +169,10 @@ export function CryptoExchangeForm({ onSuccess, onCancel, variant, exchange }: C
         {...apiKeyCheck.fieldProps}
         id="exchange-api-key"
         label={t('sync.exchanges.apiKey')}
-        description={!requiresSecret && !requiresPassphrase ? t('sync.exchanges.apiKeyOnly') : undefined}
+        type={exchangeType === 'STRIKE' ? 'password' : 'text'}
+        description={exchangeType === 'STRIKE'
+          ? t('sync.exchanges.strikeApiKey')
+          : !requiresSecret && !requiresPassphrase ? t('sync.exchanges.apiKeyOnly') : undefined}
         status={apiKeyCheck.message ? { type: 'error', message: apiKeyCheck.message } : undefined}
         value={apiKey}
         onChange={(value) => {

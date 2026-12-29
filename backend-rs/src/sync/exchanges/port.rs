@@ -12,6 +12,7 @@ use super::kraken::Kraken;
 use super::meria::Meria;
 use super::model::{ExchangeCredentials, ExchangePosition, ExchangeType};
 use super::okx::Okx;
+use super::strike::Strike;
 use crate::AppState;
 use crate::ledger::decimal::HALF_UP;
 
@@ -129,6 +130,7 @@ pub fn adapter(state: &AppState, exchange: ExchangeType) -> Option<Box<dyn Excha
         ExchangeType::Meria => Some(Box::new(Meria::new(state))),
         ExchangeType::Okx => Some(Box::new(Okx::new(state))),
         ExchangeType::Kraken => Some(Box::new(Kraken::new(state))),
+        ExchangeType::Strike => Some(Box::new(Strike(state))),
     }
 }
 

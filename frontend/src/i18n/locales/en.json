@@ -1724,7 +1724,7 @@
     "searchPlaceholder": "Search for an institution",
     "desc": {
       "banks": "Connect your banks via OAuth",
-      "exchanges": "Binance, Kraken, Meria, OKX",
+      "exchanges": "Binance, Kraken, Meria, OKX, Strike",
       "wallets": "Bitcoin, Ethereum, BNB, Solana…",
       "tr": "Trade Republic",
       "revolut": "Sign in through a Revolut browser window",
@@ -2073,6 +2073,7 @@
         "EEA": "European Economic Area",
         "US": "United States"
       },
+      "strikeApiKey": "Create a Strike API key with only the partner.balances.read permission to read your balances and Stacks.",
       "apiKeyOnly": "Meria connects with a single read-only API key — no secret needed.",
       "okxRegionHelp": "Choose Global for okx.com, European Economic Area for my.okx.com, or United States for app.okx.com.",
       "okxRegionMismatch": "Choose the region where you created your OKX API key.",
@@ -3995,7 +3996,7 @@
         },
         "crypto": {
           "title": "Crypto exchanges",
-          "description": "Track Binance, Kraken, Meria and OKX with read-only API keys encrypted at rest."
+          "description": "Track Binance, Kraken, Meria, OKX and Strike with read-only API keys encrypted at rest."
         },
         "bnp": {
           "title": "BNP Paribas / Hello bank!",
